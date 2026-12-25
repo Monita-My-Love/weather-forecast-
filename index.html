@@ -1,1 +1,1255 @@
+<!DOCTYPE html>
+<html lang="id">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <meta content="#071b35" name="theme-color"/>
+  <title>
+   Atmos &mdash; Liquid Glass Weather
+  </title>
+  <style>
+  :root {
+    color-scheme:dark;
+    --ink:#f4f8ff;
+    --muted:#b8c9dc;
+    --glass:rgba(220,239,255,.105);
+    --line:rgba(230,245,255,.19);
+    --cyan:#8de7ff;
+    --blue:#76baff;
+    --shadow:0 24px 70px rgba(0,8,28,.34)}
+    * {
+      box-sizing:border-box}
+      body {
+        margin:0;
+        min-height:100vh;
+        font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+        color:var(--ink);
+        background:radial-gradient(ellipse at 18% 8%,rgba(37,137,209,.48),transparent 32%),radial-gradient(ellipse at 85% 20%,rgba(66,100,190,.27),transparent 34%),linear-gradient(145deg,#06172e 0%,#0a2a4c 48%,#101d43 100%);
+        overflow-x:hidden}
+        body:before,body:after {
+          content:"";
+          position:fixed;
+          border-radius:50%;
+          filter:blur(2px);
+          pointer-events:none;
+          z-index:-1}
+          body:before {
+            width:360px;
+            height:360px;
+            left:-170px;
+            bottom:-130px;
+            background:rgba(32,181,220,.13)}
+            body:after {
+              width:420px;
+              height:420px;
+              right:-230px;
+              top:45%;
+              background:rgba(112,124,255,.13)}
+              button,input {
+                font:inherit}
+                .app {
+                  width:min(1160px,calc(100% - 36px));
+                  margin:0 auto;
+                  padding:28px 0 36px}
+                  .topbar {
+                    display:flex;
+                    align-items:center;
+                    justify-content:space-between;
+                    gap:18px;
+                    margin-bottom:28px}
+                    .brand {
+                      display:flex;
+                      align-items:center;
+                      gap:11px;
+                      font-weight:750;
+                      letter-spacing:.02em}
+                      .brand-mark {
+                        width:38px;
+                        height:38px;
+                        border-radius:13px;
+                        display:grid;
+                        place-items:center;
+                        background:linear-gradient(145deg,rgba(151,236,255,.38),rgba(111,152,255,.12));
+                        border:1px solid var(--line);
+                        box-shadow:inset 0 1px rgba(255,255,255,.35)}
+                        .brand-mark svg {
+                          width:23px}
+                          .eyebrow {
+                            font-size:.76rem;
+                            letter-spacing:.16em;
+                            text-transform:uppercase;
+                            color:#a9c5df}
+                            .top-note {
+                              color:var(--muted);
+                              font-size:.86rem}
+                              .glass {
+                                background:linear-gradient(135deg,rgba(235,247,255,.15),rgba(200,225,255,.055));
+                                border:1px solid var(--line);
+                                box-shadow:var(--shadow),inset 0 1px rgba(255,255,255,.16);
+                                backdrop-filter:blur(22px);
+                                -webkit-backdrop-filter:blur(22px);
+                                border-radius:26px}
+                                .search-row {
+                                  display:flex;
+                                  gap:10px;
+                                  margin-bottom:18px;
+                                  position:relative;
+                                  z-index:5;
+                                  isolation:isolate;
+                                  transform:translate3d(0,0,0);
+                                  -webkit-transform:translate3d(0,0,0);
+                                  backface-visibility:hidden;
+                                  -webkit-backface-visibility:hidden}
+                                  .search-wrap {
+                                    flex:1;
+                                    display:flex;
+                                    align-items:center;
+                                    gap:10px;
+                                    padding:0 16px;
+                                    min-width:0;
+                                    position:relative;
+                                    isolation:isolate;
+                                    transform:translate3d(0,0,0);
+                                    -webkit-transform:translate3d(0,0,0);
+                                    backface-visibility:hidden;
+                                    -webkit-backface-visibility:hidden}
+                                    .search-wrap svg {
+                                      width:19px;
+                                      flex:none;
+                                      color:#b5d6ee}
+                                      .search-wrap input {
+                                        width:100%;
+                                        min-width:0;
+                                        border:0;
+                                        outline:0;
+                                        background:transparent;
+                                        color:var(--ink);
+                                        padding:15px 0}
+                                        .search-wrap input::placeholder {
+                                          color:#a9bdd1}
+                                          .action {
+                                            border:1px solid rgba(220,242,255,.24);
+                                            background:linear-gradient(135deg,rgba(135,220,255,.3),rgba(118,156,255,.2));
+                                            color:white;
+                                            border-radius:17px;
+                                            padding:0 19px;
+                                            font-weight:650;
+                                            cursor:pointer;
+                                            transition:.2s;
+                                            white-space:nowrap}
+                                            .action:hover {
+                                              transform:translateY(-2px);
+                                              background:linear-gradient(135deg,rgba(135,220,255,.43),rgba(118,156,255,.31))}
+                                              .action:disabled {
+                                                opacity:.55;
+                                                cursor:wait;
+                                                transform:none}
+                                                .status {
+                                                  min-height:22px;
+                                                  margin:0 3px 12px;
+                                                  color:#c6d9ea;
+                                                  font-size:.84rem}
+                                                  .status.error {
+                                                    color:#ffc0c9}
+                                                    .main-grid {
+                                                      display:grid;
+                                                      grid-template-columns:1.18fr .82fr;
+                                                      gap:18px}
+                                                      .hero {
+                                                        position:relative;
+                                                        overflow:hidden;
+                                                        min-height:430px;
+                                                        padding:30px}
+                                                        .hero:before {
+                                                          content:"";
+                                                          position:absolute;
+                                                          width:390px;
+                                                          height:390px;
+                                                          right:-100px;
+                                                          bottom:-160px;
+                                                          border-radius:50%;
+                                                          background:radial-gradient(circle,rgba(112,213,255,.2),transparent 68%)}
+                                                          .hero-head {
+                                                            display:flex;
+                                                            justify-content:space-between;
+                                                            gap:16px;
+                                                            position:relative;
+                                                            z-index:2;
+                                                            min-width:0;
+                                                            transform:translate3d(0,0,0);
+                                                            -webkit-transform:translate3d(0,0,0);
+                                                            backface-visibility:hidden;
+                                                            -webkit-backface-visibility:hidden}
+                                                            .hero-head>div:first-child {
+                                                              min-width:0;
+                                                              flex:1}
+                                                              .place {
+                                                                overflow-wrap:anywhere;
+                                                                line-height:1.25;
+                                                                max-width:100%}
+                                                                .place {
+                                                                  font-size:1.45rem;
+                                                                  font-weight:700}
+                                                                  .date {
+                                                                    color:var(--muted);
+                                                                    font-size:.9rem;
+                                                                    margin-top:5px}
+                                                                    .live-pill {
+                                                                      height:max-content;
+                                                                      border:1px solid rgba(153,231,255,.28);
+                                                                      background:rgba(95,196,239,.12);
+                                                                      padding:7px 11px;
+                                                                      border-radius:99px;
+                                                                      color:#c7f2ff;
+                                                                      font-size:.72rem;
+                                                                      letter-spacing:.08em;
+                                                                      text-transform:uppercase}
+                                                                      .hero-content {
+                                                                        display:flex;
+                                                                        align-items:center;
+                                                                        justify-content:space-between;
+                                                                        gap:12px;
+                                                                        position:relative;
+                                                                        z-index:2;
+                                                                        margin-top:28px}
+                                                                        .temp {
+                                                                          font-size:clamp(4.8rem,10vw,7.3rem);
+                                                                          font-weight:250;
+                                                                          letter-spacing:-.085em;
+                                                                          line-height:1}
+                                                                          .unit {
+                                                                            font-size:1.55rem;
+                                                                            vertical-align:top;
+                                                                            letter-spacing:0;
+                                                                            color:#c6e8ff;
+                                                                            margin-left:5px}
+                                                                            .condition {
+                                                                              font-size:1.14rem;
+                                                                              font-weight:600;
+                                                                              margin-top:12px}
+                                                                              .feels {
+                                                                                color:var(--muted);
+                                                                                font-size:.9rem;
+                                                                                margin-top:7px}
+                                                                                .weather-art {
+                                                                                  width:190px;
+                                                                                  height:170px;
+                                                                                  position:relative;
+                                                                                  flex:none;
+                                                                                  display:grid;
+                                                                                  place-items:center}
+                                                                                  .sun {
+                                                                                    position:absolute;
+                                                                                    width:88px;
+                                                                                    height:88px;
+                                                                                    right:27px;
+                                                                                    top:7px;
+                                                                                    border-radius:50%;
+                                                                                    background:radial-gradient(circle at 35% 30%,#fff7c9,#ffc66d 58%,rgba(255,177,89,.15));
+                                                                                    box-shadow:0 0 45px rgba(255,199,112,.42);
+                                                                                    transition:opacity .6s}
+                                                                                    .cloud {
+                                                                                      position:absolute;
+                                                                                      width:130px;
+                                                                                      height:48px;
+                                                                                      left:12px;
+                                                                                      top:77px;
+                                                                                      border-radius:40px;
+                                                                                      background:linear-gradient(180deg,#f4fbff,#a9c9e2);
+                                                                                      filter:drop-shadow(0 12px 14px rgba(0,12,35,.2));
+                                                                                      transition:background .5s,filter .5s}
+                                                                                      .cloud:before,.cloud:after {
+                                                                                        content:"";
+                                                                                        position:absolute;
+                                                                                        border-radius:50%;
+                                                                                        background:inherit}
+                                                                                        .cloud:before {
+                                                                                          width:65px;
+                                                                                          height:65px;
+                                                                                          left:23px;
+                                                                                          top:-34px}
+                                                                                          .cloud:after {
+                                                                                            width:49px;
+                                                                                            height:49px;
+                                                                                            left:68px;
+                                                                                            top:-22px}
+                                                                                            .cloud.dark {
+                                                                                              background:linear-gradient(180deg,#9bb4cb,#526d8b);
+                                                                                              filter:drop-shadow(0 12px 16px rgba(0,0,0,.3))}
+                                                                                              .rain-lines {
+                                                                                                position:absolute;
+                                                                                                left:43px;
+                                                                                                top:128px;
+                                                                                                display:flex;
+                                                                                                gap:19px;
+                                                                                                opacity:0;
+                                                                                                transition:opacity .4s}
+                                                                                                .rain-lines i {
+                                                                                                  display:block;
+                                                                                                  width:3px;
+                                                                                                  height:24px;
+                                                                                                  border-radius:9px;
+                                                                                                  background:linear-gradient(180deg,#b8f0ff,#4eaeef);
+                                                                                                  transform:rotate(17deg);
+                                                                                                  animation:rainfall .65s linear infinite}
+                                                                                                  .rain-lines i:nth-child(2) {
+                                                                                                    animation-delay:.18s;
+                                                                                                    height:30px}
+                                                                                                    .rain-lines i:nth-child(3) {
+                                                                                                      animation-delay:.34s}
+                                                                                                      .rain-lines i:nth-child(4) {
+                                                                                                        animation-delay:.1s;
+                                                                                                        height:18px}
+                                                                                                        .weather-art.raining .rain-lines {
+                                                                                                          opacity:1}
+                                                                                                          .weather-art.heavy .rain-lines {
+                                                                                                            gap:13px;
+                                                                                                            left:30px}
+                                                                                                            .weather-art.heavy .rain-lines i {
+                                                                                                              height:34px;
+                                                                                                              animation-duration:.35s}
+                                                                                                              .weather-art.raining .sun {
+                                                                                                                opacity:.18}
+                                                                                                                @keyframes rainfall {
+                                                                                                                  from {
+                                                                                                                    transform:translateY(-7px) rotate(17deg);
+                                                                                                                    opacity:.2}
+                                                                                                                    to {
+                                                                                                                      transform:translateY(12px) rotate(17deg);
+                                                                                                                      opacity:1}
+                                                                                                                    }
+                                                                                                                    .hero-bottom {
+                                                                                                                      display:grid;
+                                                                                                                      grid-template-columns:repeat(3,1fr);
+                                                                                                                      gap:10px;
+                                                                                                                      margin-top:34px;
+                                                                                                                      position:relative;
+                                                                                                                      z-index:2}
+                                                                                                                      .metric {
+                                                                                                                        padding:13px 14px;
+                                                                                                                        border:1px solid rgba(228,244,255,.13);
+                                                                                                                        background:rgba(214,236,255,.07);
+                                                                                                                        border-radius:17px}
+                                                                                                                        .metric-label {
+                                                                                                                          font-size:.75rem;
+                                                                                                                          color:var(--muted);
+                                                                                                                          display:flex;
+                                                                                                                          align-items:center;
+                                                                                                                          gap:6px}
+                                                                                                                          .metric-label svg {
+                                                                                                                            width:15px}
+                                                                                                                            .metric-value {
+                                                                                                                              font-size:1.12rem;
+                                                                                                                              font-weight:650;
+                                                                                                                              margin-top:8px}
+                                                                                                                              .side-stack {
+                                                                                                                                display:grid;
+                                                                                                                                grid-template-rows:1fr auto;
+                                                                                                                                gap:18px}
+                                                                                                                                .earth-card {
+                                                                                                                                  padding:22px;
+                                                                                                                                  min-height:245px;
+                                                                                                                                  position:relative;
+                                                                                                                                  overflow:hidden}
+                                                                                                                                  .section-title {
+                                                                                                                                    font-size:1rem;
+                                                                                                                                    font-weight:700}
+                                                                                                                                    .section-sub {
+                                                                                                                                      font-size:.8rem;
+                                                                                                                                      color:var(--muted);
+                                                                                                                                      margin-top:4px}
+                                                                                                                                      .earth-scene {
+                                                                                                                                        height:175px;
+                                                                                                                                        position:relative;
+                                                                                                                                        display:grid;
+                                                                                                                                        place-items:center;
+                                                                                                                                        overflow:hidden}
+                                                                                                                                        .earth {
+                                                                                                                                          width:148px;
+                                                                                                                                          height:148px;
+                                                                                                                                          border-radius:50%;
+                                                                                                                                          position:relative;
+                                                                                                                                          overflow:hidden;
+                                                                                                                                          background:radial-gradient(circle at 30% 25%,#6ce6e7 0%,#2496bb 28%,#10507e 64%,#082d53 100%);
+                                                                                                                                          box-shadow:inset -18px -12px 26px rgba(0,9,35,.55),inset 9px 7px 17px rgba(168,255,255,.45),0 0 42px rgba(70,203,255,.22);
+                                                                                                                                          animation:float 6s ease-in-out infinite}
+                                                                                                                                          .earth:before {
+                                                                                                                                            content:"";
+                                                                                                                                            position:absolute;
+                                                                                                                                            inset:-8%;
+                                                                                                                                            background:radial-gradient(ellipse at 34% 38%,#6ac58c 0 9%,transparent 10%),radial-gradient(ellipse at 58% 30%,#74c88c 0 12%,transparent 13%),radial-gradient(ellipse at 52% 65%,#4cae7e 0 15%,transparent 16%),radial-gradient(ellipse at 22% 70%,#56b889 0 8%,transparent 9%);
+                                                                                                                                            filter:blur(1px);
+                                                                                                                                            transform:rotate(-18deg)}
+                                                                                                                                            .earth:after {
+                                                                                                                                              content:"";
+                                                                                                                                              position:absolute;
+                                                                                                                                              inset:0;
+                                                                                                                                              background:linear-gradient(110deg,transparent 38%,rgba(255,255,255,.22) 50%,transparent 67%);
+                                                                                                                                              border-radius:50%}
+                                                                                                                                              .orbit {
+                                                                                                                                                position:absolute;
+                                                                                                                                                width:206px;
+                                                                                                                                                height:65px;
+                                                                                                                                                border:1px solid rgba(164,228,255,.3);
+                                                                                                                                                border-radius:50%;
+                                                                                                                                                transform:rotate(-19deg)}
+                                                                                                                                                .orbit:after {
+                                                                                                                                                  content:"";
+                                                                                                                                                  position:absolute;
+                                                                                                                                                  width:7px;
+                                                                                                                                                  height:7px;
+                                                                                                                                                  border-radius:50%;
+                                                                                                                                                  background:#b8f5ff;
+                                                                                                                                                  box-shadow:0 0 12px #8deaff;
+                                                                                                                                                  left:18px;
+                                                                                                                                                  top:9px}
+                                                                                                                                                  .earth-cloud {
+                                                                                                                                                    position:absolute;
+                                                                                                                                                    width:64px;
+                                                                                                                                                    height:17px;
+                                                                                                                                                    border-radius:20px;
+                                                                                                                                                    background:rgba(239,250,255,.52);
+                                                                                                                                                    filter:blur(5px);
+                                                                                                                                                    top:57px;
+                                                                                                                                                    left:calc(50% - 88px);
+                                                                                                                                                    animation:drift 12s linear infinite}
+                                                                                                                                                    .earth-cloud.two {
+                                                                                                                                                      top:110px;
+                                                                                                                                                      left:calc(50% + 38px);
+                                                                                                                                                      transform:scale(.7);
+                                                                                                                                                      animation-duration:17s;
+                                                                                                                                                      animation-direction:reverse}
+                                                                                                                                                      @keyframes float {
+                                                                                                                                                        50% {
+                                                                                                                                                          transform:translateY(-7px)}
+                                                                                                                                                        }
+                                                                                                                                                        @keyframes drift {
+                                                                                                                                                          50% {
+                                                                                                                                                            translate:24px -6px}
+                                                                                                                                                          }
+                                                                                                                                                          .converter {
+                                                                                                                                                            padding:21px 22px}
+                                                                                                                                                            .converter-head {
+                                                                                                                                                              display:flex;
+                                                                                                                                                              align-items:center;
+                                                                                                                                                              justify-content:space-between;
+                                                                                                                                                              gap:10px}
+                                                                                                                                                              .convert-grid {
+                                                                                                                                                                display:grid;
+                                                                                                                                                                grid-template-columns:1fr auto 1fr;
+                                                                                                                                                                gap:10px;
+                                                                                                                                                                align-items:end;
+                                                                                                                                                                margin-top:17px}
+                                                                                                                                                                .field label {
+                                                                                                                                                                  display:block;
+                                                                                                                                                                  font-size:.74rem;
+                                                                                                                                                                  color:var(--muted);
+                                                                                                                                                                  margin-bottom:7px}
+                                                                                                                                                                  .field input {
+                                                                                                                                                                    width:100%;
+                                                                                                                                                                    padding:12px 10px;
+                                                                                                                                                                    border-radius:13px;
+                                                                                                                                                                    border:1px solid rgba(228,244,255,.18);
+                                                                                                                                                                    background:rgba(2,17,39,.25);
+                                                                                                                                                                    outline:none;
+                                                                                                                                                                    color:white;
+                                                                                                                                                                    font-size:1.05rem}
+                                                                                                                                                                    .field input:focus {
+                                                                                                                                                                      border-color:rgba(141,231,255,.65)}
+                                                                                                                                                                      .swap {
+                                                                                                                                                                        width:38px;
+                                                                                                                                                                        height:42px;
+                                                                                                                                                                        border-radius:13px;
+                                                                                                                                                                        border:1px solid var(--line);
+                                                                                                                                                                        background:rgba(211,238,255,.1);
+                                                                                                                                                                        color:#d9f5ff;
+                                                                                                                                                                        cursor:pointer;
+                                                                                                                                                                        font-size:1.1rem}
+                                                                                                                                                                        .converter-note {
+                                                                                                                                                                          color:var(--muted);
+                                                                                                                                                                          font-size:.74rem;
+                                                                                                                                                                          margin-top:12px}
+                                                                                                                                                                          .forecast {
+                                                                                                                                                                            margin-top:18px;
+                                                                                                                                                                            padding:22px}
+                                                                                                                                                                            .forecast-head {
+                                                                                                                                                                              display:flex;
+                                                                                                                                                                              justify-content:space-between;
+                                                                                                                                                                              align-items:center;
+                                                                                                                                                                              margin-bottom:16px}
+                                                                                                                                                                              .forecast-list {
+                                                                                                                                                                                display:grid;
+                                                                                                                                                                                grid-template-columns:repeat(5,1fr);
+                                                                                                                                                                                gap:10px}
+                                                                                                                                                                                .day {
+                                                                                                                                                                                  padding:14px 8px;
+                                                                                                                                                                                  text-align:center;
+                                                                                                                                                                                  border:1px solid rgba(229,244,255,.12);
+                                                                                                                                                                                  background:rgba(218,238,255,.055);
+                                                                                                                                                                                  border-radius:17px}
+                                                                                                                                                                                  .day-name {
+                                                                                                                                                                                    font-size:.78rem;
+                                                                                                                                                                                    color:var(--muted)}
+                                                                                                                                                                                    .day-icon {
+                                                                                                                                                                                      font-size:1.5rem;
+                                                                                                                                                                                      margin:10px 0}
+                                                                                                                                                                                      .day-temp {
+                                                                                                                                                                                        font-weight:650;
+                                                                                                                                                                                        font-size:.94rem}
+                                                                                                                                                                                        .day-rain {
+                                                                                                                                                                                          font-size:.7rem;
+                                                                                                                                                                                          color:#aeeaff;
+                                                                                                                                                                                          margin-top:5px}
+                                                                                                                                                                                          .footer {
+                                                                                                                                                                                            display:flex;
+                                                                                                                                                                                            justify-content:space-between;
+                                                                                                                                                                                            gap:12px;
+                                                                                                                                                                                            color:#91abc4;
+                                                                                                                                                                                            font-size:.73rem;
+                                                                                                                                                                                            margin:18px 4px 0}
+                                                                                                                                                                                            .loading-dot {
+                                                                                                                                                                                              display:inline-block;
+                                                                                                                                                                                              width:6px;
+                                                                                                                                                                                              height:6px;
+                                                                                                                                                                                              background:#9aeaff;
+                                                                                                                                                                                              border-radius:50%;
+                                                                                                                                                                                              margin-right:7px;
+                                                                                                                                                                                              box-shadow:0 0 9px #9aeaff}
+                                                                                                                                                                                              @media(max-width:800px) {
+                                                                                                                                                                                                .main-grid {
+                                                                                                                                                                                                  grid-template-columns:1fr}
+                                                                                                                                                                                                  .side-stack {
+                                                                                                                                                                                                    grid-template-columns:1fr 1fr;
+                                                                                                                                                                                                    grid-template-rows:auto}
+                                                                                                                                                                                                    .earth-card {
+                                                                                                                                                                                                      min-height:260px}
+                                                                                                                                                                                                      .converter {
+                                                                                                                                                                                                        align-self:stretch}
+                                                                                                                                                                                                        .hero {
+                                                                                                                                                                                                          min-height:400px}
+                                                                                                                                                                                                        }
+                                                                                                                                                                                                        @media(max-width:560px) {
+                                                                                                                                                                                                          .app {
+                                                                                                                                                                                                            width:min(100% - 24px,520px);
+                                                                                                                                                                                                            padding-top:18px}
+                                                                                                                                                                                                            .topbar {
+                                                                                                                                                                                                              margin-bottom:20px}
+                                                                                                                                                                                                              .top-note {
+                                                                                                                                                                                                                display:none}
+                                                                                                                                                                                                                .search-row {
+                                                                                                                                                                                                                  gap:7px}
+                                                                                                                                                                                                                  .search-wrap {
+                                                                                                                                                                                                                    padding:0 12px}
+                                                                                                                                                                                                                    .action {
+                                                                                                                                                                                                                      padding:0 14px;
+                                                                                                                                                                                                                      font-size:.86rem}
+                                                                                                                                                                                                                      .hero {
+                                                                                                                                                                                                                        padding:22px;
+                                                                                                                                                                                                                        min-height:390px}
+                                                                                                                                                                                                                        .hero-content {
+                                                                                                                                                                                                                          margin-top:36px}
+                                                                                                                                                                                                                          .weather-art {
+                                                                                                                                                                                                                            width:140px;
+                                                                                                                                                                                                                            transform:scale(.82);
+                                                                                                                                                                                                                            transform-origin:center right;
+                                                                                                                                                                                                                            margin-left:-18px}
+                                                                                                                                                                                                                            .temp {
+                                                                                                                                                                                                                              font-size:5.1rem}
+                                                                                                                                                                                                                              .hero-bottom {
+                                                                                                                                                                                                                                gap:7px;
+                                                                                                                                                                                                                                margin-top:30px}
+                                                                                                                                                                                                                                .metric {
+                                                                                                                                                                                                                                  padding:11px 9px}
+                                                                                                                                                                                                                                  .metric-value {
+                                                                                                                                                                                                                                    font-size:.98rem}
+                                                                                                                                                                                                                                    .metric-label {
+                                                                                                                                                                                                                                      font-size:.67rem}
+                                                                                                                                                                                                                                      .side-stack {
+                                                                                                                                                                                                                                        grid-template-columns:1fr}
+                                                                                                                                                                                                                                        .earth-card {
+                                                                                                                                                                                                                                          min-height:235px}
+                                                                                                                                                                                                                                          .earth-scene {
+                                                                                                                                                                                                                                            height:155px}
+                                                                                                                                                                                                                                            .forecast {
+                                                                                                                                                                                                                                              padding:17px 12px}
+                                                                                                                                                                                                                                              .forecast-list {
+                                                                                                                                                                                                                                                gap:6px}
+                                                                                                                                                                                                                                                .day {
+                                                                                                                                                                                                                                                  padding:12px 4px}
+                                                                                                                                                                                                                                                  .day-temp {
+                                                                                                                                                                                                                                                    font-size:.82rem}
+                                                                                                                                                                                                                                                    .footer {
+                                                                                                                                                                                                                                                      flex-direction:column}
+                                                                                                                                                                                                                                                      .live-pill {
+                                                                                                                                                                                                                                                        font-size:.64rem}
+                                                                                                                                                                                                                                                      }
+                                                                                                                                                                                                                                                      @media(prefers-reduced-motion:reduce) {
+                                                                                                                                                                                                                                                        *,*:before,*:after {
+                                                                                                                                                                                                                                                          animation-duration:.01ms!important;
+                                                                                                                                                                                                                                                          animation-iteration-count:1!important;
+                                                                                                                                                                                                                                                          scroll-behavior:auto!important}
+                                                                                                                                                                                                                                                        }
+
+    .termosmester { margin: 0 0 20px; padding: 22px; overflow: hidden; }
+    .termosmester-head { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin-bottom:14px; }
+    .map-tag { flex:none; padding:7px 10px; border:1px solid rgba(153,231,255,.25); border-radius:99px; color:#c7f2ff; background:rgba(95,196,239,.1); font-size:.72rem; letter-spacing:.06em; }
+    #termosmesterMap { width:100%; height:340px; overflow:hidden; border:1px solid rgba(230,245,255,.2); border-radius:19px; background:#102b43; z-index:1; }
+    .map-caption { margin-top:10px; color:var(--muted); font-size:.78rem; line-height:1.5; }
+    .leaflet-container { font:inherit; background:#102b43; }
+    .leaflet-control-attribution { font-size:9px !important; }
+    .atmos-map-marker { width:18px; height:18px; border:3px solid white; border-radius:50%; background:#35c9ff; box-shadow:0 0 0 7px rgba(53,201,255,.22), 0 2px 12px rgba(0,0,0,.4); }
+    @media (max-width:560px) { .termosmester { padding:16px; } #termosmesterMap { height:290px; } .map-tag { font-size:.63rem; } }
+  </style>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+ </head>
+ <body>
+  <div class="app">
+   <header class="topbar">
+    <div class="brand">
+     <div class="brand-mark">
+      <svg fill="none" stroke="currentColor" stroke-width="1.7" viewbox="0 0 24 24">
+       <path d="M4 15.5a5 5 0 0 1 5-5h.6A6.5 6.5 0 1 1 16 18H8a4 4 0 0 1-4-2.5Z">
+       </path>
+       <path d="M8 4.5v2M3.5 8h2M14 2v2" stroke-linecap="round">
+       </path>
+      </svg>
+     </div>
+     <span>
+      ATMOS
+     </span>
+    </div>
+    <div class="top-note">
+     Weather, in a clearer perspective.
+    </div>
+   </header>
+   <form class="search-row" id="searchForm">
+    <div class="search-wrap glass">
+     <svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+      <circle cx="10.8" cy="10.8" r="6.8">
+      </circle>
+      <path d="m16 16 4.5 4.5" stroke-linecap="round">
+      </path>
+     </svg>
+     <input aria-label="Nama kota" autocomplete="off" id="cityInput" placeholder="Cari kota, misalnya Bandung..." value="Jakarta"/>
+    </div>
+    <button class="action" id="searchButton" type="submit">
+     Cari cuaca
+    </button>
+   </form>
+   <p aria-live="polite" class="status" id="status" role="status">
+    Memuat prakiraan cuaca...
+   </p>
+
+   <section class="termosmester glass" aria-labelledby="termosmesterTitle">
+    <div class="termosmester-head">
+     <div><div class="section-title" id="termosmesterTitle">Termosmester</div>
+      <div class="section-sub">Peta 2D wilayah, garis pantai, dan pulau di sekitar lokasi pencarian</div></div>
+     <span class="map-tag">2D MAP</span>
+    </div>
+    <div id="termosmesterMap" role="application" aria-label="Peta 2D lokasi yang sedang dicari"></div>
+    <div class="map-caption" id="mapCaption">Peta akan mengikuti lokasi setelah pencarian kota berhasil.</div>
+   </section>
+   <main>
+    <section class="main-grid">
+     <article class="hero glass">
+      <div class="hero-head">
+       <div>
+        <div class="place" id="place">
+         Jakarta, Indonesia
+        </div>
+        <div class="date" id="dateText">
+         Memuat tanggal...
+        </div>
+       </div>
+       <div class="live-pill">
+        <span class="loading-dot">
+        </span>
+        Live weather
+       </div>
+      </div>
+      <div class="hero-content">
+       <div>
+        <div class="temp">
+         <span id="temperature">
+          --
+         </span>
+         <span class="unit" id="unitLabel">
+          &deg;C
+         </span>
+        </div>
+        <div class="condition" id="condition">
+         Mengambil kondisi...
+        </div>
+        <div class="feels" id="feels">
+         Terasa seperti --&deg;
+        </div>
+       </div>
+       <div aria-hidden="true" class="weather-art" id="weatherArt">
+        <div class="sun">
+        </div>
+        <div class="cloud" id="mainCloud">
+        </div>
+        <div class="rain-lines">
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+        </div>
+       </div>
+      </div>
+      <div class="hero-bottom">
+       <div class="metric">
+        <div class="metric-label">
+         <svg fill="none" stroke="currentColor" stroke-width="1.7" viewbox="0 0 24 24">
+          <path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11Z">
+          </path>
+         </svg>
+         Kelembapan
+        </div>
+        <div class="metric-value" id="humidity">
+         --%
+        </div>
+       </div>
+       <div class="metric">
+        <div class="metric-label">
+         <svg fill="none" stroke="currentColor" stroke-width="1.7" viewbox="0 0 24 24">
+          <path d="M3 8h12a3 3 0 1 0-3-3M2 12h17a2 2 0 1 1-2 2M4 16h8" stroke-linecap="round">
+          </path>
+         </svg>
+         Angin
+        </div>
+        <div class="metric-value" id="wind">
+         -- km/j
+        </div>
+       </div>
+       <div class="metric">
+        <div class="metric-label">
+         <svg fill="none" stroke="currentColor" stroke-width="1.7" viewbox="0 0 24 24">
+          <path d="M12 3v18M4.5 7.5l15 9M4.5 16.5l15-9" stroke-linecap="round">
+          </path>
+         </svg>
+         Curah hujan
+        </div>
+        <div class="metric-value" id="rain">
+         -- mm/jam
+        </div>
+       </div>
+      </div>
+     </article>
+     <div class="side-stack">
+      <article class="earth-card glass">
+       <div class="section-title">
+        Earth view
+       </div>
+       <div class="section-sub">
+        A living view of our atmosphere
+       </div>
+       <div class="earth-scene">
+        <div class="orbit">
+        </div>
+        <div class="earth">
+        </div>
+        <div class="earth-cloud">
+        </div>
+        <div class="earth-cloud two">
+        </div>
+       </div>
+      </article>
+      <article class="converter glass">
+       <div class="converter-head">
+        <div>
+         <div class="section-title">
+          Konversi suhu
+         </div>
+         <div class="section-sub">
+          Celsius &harr; Fahrenheit
+         </div>
+        </div>
+        <span aria-hidden="true">
+         🌡️
+        </span>
+       </div>
+       <div class="convert-grid">
+        <div class="field">
+         <label for="celsius" id="celsiusLabel">
+          Celsius (&deg;C) &middot; Input
+         </label>
+         <input id="celsius" inputmode="decimal" step="any" type="number" value="28"/>
+        </div>
+        <button aria-label="Tukar arah konversi" class="swap" id="swapButton" title="Tukar arah konversi" type="button">
+         &rlarr;
+        </button>
+        <div class="field">
+         <label for="fahrenheit" id="fahrenheitLabel">
+          Fahrenheit (&deg;F) &middot; Hasil
+         </label>
+         <input id="fahrenheit" inputmode="decimal" readonly="" step="any" type="number" value="82.4"/>
+        </div>
+       </div>
+       <div class="converter-note" id="converterNote">
+        Masukkan Celsius untuk mendapatkan Fahrenheit.
+       </div>
+      </article>
+     </div>
+    </section>
+    <section class="forecast glass">
+     <div class="forecast-head">
+      <div>
+       <div class="section-title">
+        Prakiraan 5 hari
+       </div>
+       <div class="section-sub">
+        Ringkasan cuaca mendatang
+       </div>
+      </div>
+      <span class="eyebrow">
+       5 DAYS
+      </span>
+     </div>
+     <div class="forecast-list" id="forecastList">
+      <div class="day">
+       Memuat...
+      </div>
+     </div>
+    </section>
+   </main>
+   <footer class="footer">
+    <span>
+     Data cuaca: Open-Meteo
+    </span>
+    <span id="updatedAt">
+     Menunggu pembaruan data
+    </span>
+   </footer>
+  </div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+   const $ = (id) => document.getElementById(id);
+
+const weatherDescriptions = {
+  0: "Cerah",
+  1: "Cerah berawan",
+  2: "Berawan sebagian",
+  3: "Mendung",
+  45: "Berkabut",
+  48: "Kabut tebal",
+  51: "Gerimis ringan",
+  53: "Gerimis",
+  55: "Gerimis lebat",
+  56: "Gerimis beku",
+  57: "Gerimis beku lebat",
+  61: "Hujan ringan",
+  63: "Hujan",
+  65: "Hujan lebat",
+  66: "Hujan beku",
+  67: "Hujan beku lebat",
+  71: "Salju ringan",
+  73: "Salju",
+  75: "Salju lebat",
+  77: "Butiran salju",
+  80: "Hujan singkat",
+  81: "Hujan singkat",
+  82: "Hujan sangat lebat",
+  85: "Hujan salju",
+  86: "Hujan salju lebat",
+  95: "Badai petir",
+  96: "Badai petir dan hujan es",
+  99: "Badai petir kuat"
+};
+
+const weatherIcons = {
+  0: "☀️",
+  1: "🌤️",
+  2: "⛅",
+  3: "☁️",
+  45: "🌫️",
+  48: "🌫️",
+  51: "🌦️",
+  53: "🌦️",
+  55: "🌧️",
+  61: "🌦️",
+  63: "🌧️",
+  65: "🌧️",
+  71: "🌨️",
+  73: "🌨️",
+  75: "❄️",
+  80: "🌦️",
+  81: "🌧️",
+  82: "🌧️",
+  95: "⛈️",
+  96: "⛈️",
+  99: "⛈️"
+};
+
+const rainCodes = new Set([
+  51, 53, 55, 56, 57,
+  61, 63, 65, 66, 67,
+  80, 81, 82, 95, 96, 99
+]);
+
+let selectedUnit = "C";
+let converterDirection = "C_TO_F";
+
+function describe(code) {
+  return weatherDescriptions[code] || "Kondisi tidak diketahui";
+}
+
+function formatNumber(value, digits = 1) {
+  return Number(value).toFixed(digits);
+}
+
+function setStatus(message, isError = false) {
+  $("status").textContent = message;
+  $("status").classList.toggle("error", isError);
+}
+
+function convertCelsiusToFahrenheit(celsius) {
+  return (celsius * 9) / 5 + 32;
+}
+
+function convertFahrenheitToCelsius(fahrenheit) {
+  return ((fahrenheit - 32) * 5) / 9;
+}
+
+function updateConverterLabels() {
+  const isCelsiusToFahrenheit = converterDirection === "C_TO_F";
+
+  $("celsius").readOnly = !isCelsiusToFahrenheit;
+  $("fahrenheit").readOnly = isCelsiusToFahrenheit;
+
+  $("celsiusLabel").textContent = isCelsiusToFahrenheit
+    ? "Celsius (°C) · Input"
+    : "Celsius (°C) · Hasil";
+
+  $("fahrenheitLabel").textContent = isCelsiusToFahrenheit
+    ? "Fahrenheit (°F) · Hasil"
+    : "Fahrenheit (°F) · Input";
+
+  $("converterNote").textContent = isCelsiusToFahrenheit
+    ? "Masukkan Celsius untuk mendapatkan Fahrenheit."
+    : "Masukkan Fahrenheit untuk mendapatkan Celsius.";
+}
+
+function updateConverter() {
+  if (converterDirection === "C_TO_F") {
+    const celsius = Number($("celsius").value);
+
+    if ($("celsius").value.trim() === "" || !Number.isFinite(celsius)) {
+      $("fahrenheit").value = "";
+      return;
+    }
+
+    $("fahrenheit").value = formatNumber(
+      convertCelsiusToFahrenheit(celsius)
+    );
+    return;
+  }
+
+  const fahrenheit = Number($("fahrenheit").value);
+
+  if ($("fahrenheit").value.trim() === "" || !Number.isFinite(fahrenheit)) {
+    $("celsius").value = "";
+    return;
+  }
+
+  $("celsius").value = formatNumber(
+    convertFahrenheitToCelsius(fahrenheit)
+  );
+}
+
+function swapConverterDirection() {
+  converterDirection = converterDirection === "C_TO_F"
+    ? "F_TO_C"
+    : "C_TO_F";
+
+  updateConverterLabels();
+  updateConverter();
+}
+
+$("celsius").addEventListener("input", () => {
+  if (converterDirection === "C_TO_F") {
+    updateConverter();
+  }
+});
+
+$("fahrenheit").addEventListener("input", () => {
+  if (converterDirection === "F_TO_C") {
+    updateConverter();
+  }
+});
+
+$("swapButton").addEventListener("click", swapConverterDirection);
+
+function showTemperature(celsius) {
+  if (selectedUnit === "C") {
+    return Math.round(celsius);
+  }
+
+  return Math.round(convertCelsiusToFahrenheit(celsius));
+}
+
+function getCountryName(location) {
+  const country = (location.country || "").trim();
+
+  if (country) {
+    return country;
+  }
+
+  const countryCode = (location.country_code || "").trim().toUpperCase();
+
+  if (!countryCode) {
+    return "Negara tidak diketahui";
+  }
+
+  try {
+    return new Intl.DisplayNames(["id"], { type: "region" }).of(countryCode)
+      || countryCode;
+  } catch {
+    return countryCode;
+  }
+}
+
+function getLocationLabel(location) {
+  const parts = [
+    location.name,
+    location.admin1,
+    location.admin2,
+    getCountryName(location)
+  ]
+    .map((value) => (value || "").trim())
+    .filter(Boolean);
+
+  return [...new Set(parts)].join(", ") || "Lokasi tidak diketahui";
+}
+
+function renderCurrent(data, location) {
+  const current = data.current;
+  const code = current.weather_code;
+  const precipitation = Number(current.precipitation || 0);
+  const isRaining = rainCodes.has(code) || precipitation > 0.1;
+  const isHeavyRain = precipitation >= 4 || [65, 82, 99].includes(code);
+
+  $("place").textContent = getLocationLabel(location);
+  $("place").title = $("place").textContent;
+
+  $("dateText").textContent = new Intl.DateTimeFormat("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  }).format(new Date(current.time));
+
+  $("temperature").textContent = showTemperature(current.temperature_2m);
+  $("unitLabel").textContent = `°${selectedUnit}`;
+  $("condition").textContent = describe(code);
+  $("feels").textContent = `Terasa seperti ${showTemperature(current.apparent_temperature)}°${selectedUnit}`;
+  $("humidity").textContent = `${Math.round(current.relative_humidity_2m)}%`;
+  $("wind").textContent = `${Math.round(current.wind_speed_10m)} km/j`;
+  $("rain").textContent = `${precipitation.toFixed(1)} mm/jam`;
+
+  $("weatherArt").classList.toggle("raining", isRaining);
+  $("weatherArt").classList.toggle("heavy", isHeavyRain);
+  $("mainCloud").classList.toggle("dark", isRaining);
+
+  $("updatedAt").textContent = `Diperbarui ${new Intl.DateTimeFormat("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit"
+  }).format(new Date())}`;
+}
+
+function renderForecast(data) {
+  const days = data.daily;
+  const list = $("forecastList");
+  list.replaceChildren();
+
+  for (let index = 0; index < Math.min(5, days.time.length); index += 1) {
+    const date = new Date(`${days.time[index]}T12:00:00`);
+    const dayName = index === 0
+      ? "Hari ini"
+      : new Intl.DateTimeFormat("id-ID", { weekday: "short" }).format(date);
+    const code = days.weather_code[index];
+    const icon = weatherIcons[code] || "🌤️";
+    const low = showTemperature(days.temperature_2m_min[index]);
+    const high = showTemperature(days.temperature_2m_max[index]);
+    const rainChance = Math.round(days.precipitation_probability_max[index] || 0);
+
+    const card = document.createElement("div");
+    card.className = "day";
+
+    const nameElement = document.createElement("div");
+    nameElement.className = "day-name";
+    nameElement.textContent = dayName;
+
+    const iconElement = document.createElement("div");
+    iconElement.className = "day-icon";
+    iconElement.setAttribute("aria-label", describe(code));
+    iconElement.textContent = icon;
+
+    const temperatureElement = document.createElement("div");
+    temperatureElement.className = "day-temp";
+    temperatureElement.textContent = `${high}° / ${low}°`;
+
+    const rainElement = document.createElement("div");
+    rainElement.className = "day-rain";
+    rainElement.textContent = `${rainChance}% hujan`;
+
+    card.append(nameElement, iconElement, temperatureElement, rainElement);
+    list.appendChild(card);
+  }
+}
+
+
+let termosmesterMap;
+let termosmesterMarker;
+
+function initializeTermosmester() {
+  if (!window.L || termosmesterMap) return;
+
+  termosmesterMap = L.map("termosmesterMap", {
+    zoomControl: true,
+    scrollWheelZoom: false,
+    tap: true
+  }).setView([-6.7, 108.55], 8);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 19
+  }).addTo(termosmesterMap);
+
+  const markerIcon = L.divIcon({
+    className: "",
+    html: '<div class="atmos-map-marker"></div>',
+    iconSize: [18, 18],
+    iconAnchor: [9, 9]
+  });
+
+  termosmesterMarker = L.marker([-6.7, 108.55], { icon: markerIcon }).addTo(termosmesterMap);
+  termosmesterMarker.bindPopup("Lokasi pencarian ATMOS");
+  window.setTimeout(() => termosmesterMap.invalidateSize(), 150);
+}
+
+function escapeMapText(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+  })[character]);
+}
+
+function updateTermosmester(location) {
+  if (!window.L) {
+    $("mapCaption").textContent = "Pustaka peta belum berhasil dimuat. Periksa koneksi internet lalu muat ulang halaman.";
+    return;
+  }
+
+  initializeTermosmester();
+  if (!termosmesterMap) return;
+
+  const latitude = Number(location.latitude);
+  const longitude = Number(location.longitude);
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+    $("mapCaption").textContent = "Koordinat lokasi tidak tersedia untuk ditampilkan.";
+    return;
+  }
+
+  const position = [latitude, longitude];
+  termosmesterMap.setView(position, 9, { animate: true });
+  termosmesterMarker.setLatLng(position);
+  termosmesterMarker.setPopupContent(`<strong>${escapeMapText(location.name || "Lokasi ditemukan")}</strong><br>${escapeMapText(getCountryName(location))}`);
+  $("mapCaption").textContent = `Menampilkan peta 2D di sekitar ${getLocationLabel(location)}. Geser peta atau gunakan tombol + dan − untuk melihat wilayah serta pulau-pulau di sekitarnya.`;
+}
+
+async function searchCity(city) {
+  const cityName = city.trim();
+
+  if (!cityName) {
+    setStatus("Masukkan nama kota terlebih dahulu.", true);
+    return;
+  }
+
+  const button = $("searchButton");
+  button.disabled = true;
+  button.textContent = "Mencari...";
+  setStatus("Sedang mencari lokasi dan mengambil data cuaca...");
+
+  try {
+    const geocodingUrl = new URL(
+      "https://geocoding-api.open-meteo.com/v1/search"
+    );
+
+    geocodingUrl.search = new URLSearchParams({
+      name: cityName,
+      count: "10",
+      language: "id",
+      format: "json"
+    });
+
+    const geocodingResponse = await fetch(geocodingUrl);
+
+    if (!geocodingResponse.ok) {
+      throw new Error("Layanan pencarian lokasi sedang tidak tersedia.");
+    }
+
+    const geocodingData = await geocodingResponse.json();
+    const results = geocodingData.results || [];
+
+    if (results.length === 0) {
+      throw new Error("Kota tidak ditemukan. Coba nama kota lain.");
+    }
+
+    const normalizedQuery = cityName.toLocaleLowerCase("id");
+    const location = results.find((item) => {
+      return item.name?.trim().toLocaleLowerCase("id") === normalizedQuery;
+    }) || results[0];
+
+    const forecastParameters = new URLSearchParams({
+      latitude: location.latitude,
+      longitude: location.longitude,
+      current: "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m",
+      daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+      timezone: "auto",
+      forecast_days: "5"
+    });
+
+    const forecastResponse = await fetch(
+      `https://api.open-meteo.com/v1/forecast?${forecastParameters}`
+    );
+
+    if (!forecastResponse.ok) {
+      throw new Error("Data prakiraan cuaca gagal dimuat.");
+    }
+
+    const weatherData = await forecastResponse.json();
+
+    window.currentWeather = weatherData;
+    window.currentLocation = location;
+
+    renderCurrent(weatherData, location);
+    renderForecast(weatherData);
+    updateTermosmester(location);
+
+    setStatus(`Data cuaca berhasil dimuat untuk ${location.name}.`);
+  } catch (error) {
+    setStatus(error.message || "Terjadi kesalahan saat mengambil data.", true);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Cari cuaca";
+  }
+}
+
+$("searchForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  searchCity($("cityInput").value);
+});
+
+updateConverterLabels();
+updateConverter();
+initializeTermosmester();
+searchCity("Jakarta");
+  </script>
+ </body>
+</html>
 
